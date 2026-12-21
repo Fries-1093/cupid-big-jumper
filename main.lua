@@ -12,54 +12,76 @@ local LEVELS = {
   "                                                  ",
   "                                                  ",
   "                                                  ",
-  "                                     o o          ",
+  "                                     o K          ",
   "                     o o             ####         ",
   "                     ####                         ",
   "                                o o               ",
   "     o o        o o             ####              ",
-  "     ####       ####                          ##  ",
-  "            ooo            o o             ###    ",
+  "     ####       ####                              ",
+  "            ooo            o o                    ",
   "   P                                           G  ",
   "############   #####^^####    ####################",
   "############   ###########    ####################",
   "############^^^###########^^^^####################",
   "##################################################",
   },
+
   {
-  --Level 2
   "                                                  ",
   "                                         #    #   ",
   "                                         #  ^^#   ",
-  "                                       # #    #   ",
+  "                                        ##    #   ",
   "                              o o        #    #   ",
-  "                     oooo         o     ##    #   ",
-  "                    ######     ##     oo #    #   ",
+  "                     oooo         o      #    #   ",
+  "                    ######     ##     oo##    #   ",
   "                ooo          ^^^^^^^^^####    #   ",
   "                ###          #############    #   ",
-  "           ooo0                          #^^  #   ",
+  "           oooo                          #^^  #   ",
   "           ####                          ###  #   ",
-  "       ooo                                    #   ",
+  "       ooo                                    #  ",
   "       ###                             ########^^^",
-  "   P                                     G        ",
-  "######                        ####################",
+  "   P                    K                G        ",
+  "######                ###     ####################",
   "######                        ####################",
   "######^^^^^^^^^^^^^^^^^^^^^^^^####################",
   "##################################################",
-
-    
+  },
+  {
+  "                                                  ",
+  "    G                                             ",
+  "    ####                                          ",
+  "              ###                                 ",
+  "                                                  ",
+  "                        ###                       ",
+  "                                  ###             ",
+  "                                                  ",
+  "                                                  ",
+  "                                          ####    ",
+  "                                                  ",
+  "                                   ####           ",
+  "                         ####                     ",
+  "   P     ###     ###                          K   ",
+  "######                                      ###   ",
+  "######                                            ",
+  "######^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "##################################################",
   }
 }
 
 local levelIndex = 1
 local MAP
 local player, solids, spikes, coins, goal
+local keyImg
 local spawnX, spawnY
 local collected, deaths, timer, won
 local font, bigFont
 local camX = 0
 local levelW, levelH
+local finished = false
+local totalCoins, totalPossible, totalDeaths, totalTime = 0, 0, 0, 0
 
 local function loadLevel()
+  keyItem = nil
   solids, spikes, coins = {}, {}, {}
   for row, line in ipairs(MAP) do
     for col = 1, #line do
@@ -75,6 +97,8 @@ local function loadLevel()
         spawnX, spawnY = x + 5, y + 2
       elseif c == "G" then
         goal = { x = x + 8, y = y - TILE, w = TILE - 8, h = TILE * 2 }
+      elseif c == "K" then
+        keyItem = { x = x, y = y, w=32, h=32}
       end
     end
   end
@@ -86,10 +110,28 @@ local function restart()
   loadLevel()
   player = Player.new(spawnX, spawnY)
   collected, deaths, timer, won = 0, 0, 0, false
+  hasKey = false
+  if not keyItem then hasKey = true end
   camX = 0
 end
 
+local function bankLevel()
+  totalCoins = totalCoins + collected
+  totalPossible = totalPossible + #coins
+  totalDeaths = totalDeaths + deaths
+  totalTime = totalTime + timer
+end
+
+local function newGame()
+  finished = false
+  totalCoins, totalPossible, totalDeaths, totalTime = 0, 0, 0, 0
+  levelIndex = 1
+  restart()
+end
+
 function love.load()
+  love.graphics.setDefaultFilter("nearest", "nearest")
+  keyImg = love.graphics.newImage("sprites/Key.png")
   love.graphics.setBackgroundColor(0.09, 0.09, 0.14)
   font = love.graphics.newFont(16)
   bigFont = love.graphics.newFont(42)
@@ -97,12 +139,23 @@ function love.load()
 end
 
 function love.keypressed(key)
-  if key == "return" and won then
-    levelIndex = levelIndex % #LEVELS + 1
-    restart()
+  if key == "return" then
+    if finished then
+      newGame()
+    elseif won then
+      bankLevel()
+      if levelIndex == #LEVELS then
+        finished = true
+      else
+        levelIndex = levelIndex +1
+        restart()
+      end
+    end
   end
-  if key == "up" or key == "w" or key == "space" then player:jump() end
-  if key == "r" then restart() end
+  if key == "up" or key == "w" or key == "space" then player: jump() end 
+  if key == "r" then 
+    if finished then newGame() else restart() end
+  end 
   if key == "escape" then love.event.quit() end
 end
 
@@ -111,6 +164,11 @@ function love.update(dt)
   if won then return end
   timer = timer + dt
   player:update(dt, solids)
+   
+  if keyItem and not hasKey and Player.overlaps(player, keyItem) then 
+    hasKey = true
+  end
+      
 
   for _, c in ipairs(coins) do
     if not c.taken and Player.overlaps(player, { x = c.x - 10, y = c.y - 10, w = 20, h = 20 }) then
@@ -128,7 +186,10 @@ function love.update(dt)
     player = Player.new(spawnX, spawnY)
   end
 
-  if Player.overlaps(player, goal) then won = true end
+  if keyItem and not hasKey and Player.overlaps(player, keyItem) then
+  end
+
+  if hasKey and Player.overlaps(player, goal) then won = true end
 
   -- Smooth camera that follows the player.
   local w = love.graphics.getWidth()
@@ -155,6 +216,8 @@ local function drawBackground(w, h)
 end
 
 function love.draw()
+  love.graphics.setColor(1, 0.85, 0.2)
+  love.graphics.print(hasKey and "Key: got it!" or "Key: find it to unlock the next level", 12, 50)
   local w, h = love.graphics.getDimensions()
   drawBackground(w, h)
 
@@ -177,6 +240,11 @@ function love.draw()
   end
 
   local t = love.timer.getTime()
+  if keyItem and not hasKey then
+    local bob = math.sin(t * 4) * 3
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.draw(keyImg, keyItem.x, keyItem.y + bob)
+  end
   for _, c in ipairs(coins) do
     if not c.taken then
       local sx = math.abs(math.sin(t * 3 + c.phase))
@@ -205,9 +273,30 @@ function love.draw()
     love.graphics.setColor(0, 0, 0, 0.6)
     love.graphics.rectangle("fill", 0, 0, w, h)
     love.graphics.setColor(1, 1, 1)
-    love.graphics.setFont(bigFont)
-    love.graphics.printf("You made it!", 0, h / 2 - 60, w, "center")
-    love.graphics.setFont(font)
-    love.graphics.printf(("%d of %d coins in %.1f seconds. Press R to play again, Press Enter for next level."):format(collected, #coins, timer), 0, h / 2 + 4, w, "center")
+
+    if finished then
+      local rank = "Nice one!"
+      if totalDeaths == 0 and totalCoins == toatlPossible then
+        rank = "Wow Perfect!"
+      elseif totalCoins == totalPossible then
+        rank = "All coins collected!"
+      end
+    
+      love.graphics.setFont(bigFont)
+      love.graphics.printf("The End", 0, h/ 2-120, w, "center")
+      love.graphics.setFont(font)
+      love.graphics.setColor(1, 0.85, 0.2)
+      love.graphics.printf(("Coins: %d / %d"): format(totalCoins, totalPossible), 0, h / 2 - 20, w, "center")
+      love.graphics.printf(("Deaths: %d"): format(totalDeaths), 0, h / 2 + 4, w, "center")
+      love.graphics.printf(("Total time: %.1f seconds"): format(totalTime), 0, h / 2 + 28, w, "center")
+      love.graphics.setColor(1, 1, 1, 0.6)
+      love.graphics.printf("Press Enter or R to play again, Esc to quit", 0, h /2 + 76, w, "center")
+    else
+      love.graphics.setFont(bigFont)
+      love.graphics.printf("You made it!", 0, h / 2 - 60, w, "center")
+      love.graphics.setFont(font)
+      local nextHint = levelIndex == #LEVELS and "Press Enter to see your results." or "Press Enter for next level."
+      love.graphics.printf(("%d of %d coins in %.1f seconds. Press R to replay, %s"):format(collected, #coins, timer, nextHint), 0, h / 2 + 4, w, "center")
+    end
   end
 end
