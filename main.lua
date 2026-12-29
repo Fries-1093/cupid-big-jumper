@@ -17,8 +17,8 @@ local LEVELS = {
   "                     ####                         ",
   "                                oooo              ",
   "     oooo       oooo            ####              ",
-  "     ####       ####                              ",
-  "            ooo            o o                    ",
+  "     ####    o  ####       oo                     ",
+  "            o o           o  o                    ",
   "   P                                           G  ",
   "############   #####^^####    ####################",
   "############   ###########    ####################",
@@ -28,17 +28,17 @@ local LEVELS = {
 
   {
   "                                              ^   ",
-  "                                         #    #   ",
-  "                                         #  ^^#   ",
+  "                            oo           #    #   ",
+  "                            oo           #  ^^#   ",
   "                                        ##    #   ",
-  "                              o o        #    #   ",
+  "                               oo        #    #   ",
   "                     oooo                #    #   ",
   "                    ######     ##     ooo#    #   ",
   "                ooo          ^^^^^^^^^####    #   ",
   "                ###          #############    #   ",
   "           oooo                          #^^  #   ",
   "           ####                          ###  #   ",
-  "       ooo                                    #  ",
+  "       ooo                                    #   ",
   "       ###                             ########^^^",
   "   P                    K                G        ",
   "######                ###     ####################",
@@ -48,19 +48,19 @@ local LEVELS = {
   },
   {
   "                                                  ",
-  "    G                                             ",
-  "    ####      ooo                                 ",
+  "    G               oo                            ",
+  "    ####      ooo              oo                 ",
   "              ###                                 ",
   "                       ooooo                      ",
   "                       #####      ooo             ",
   "                                  ###             ",
   "                                                  ",
-  "                                          oooo    ",
-  "                                          ####    ",
+  "                              oo          oooo    ",
+  "             oo     oo                    ####    ",
   "                                   oooo           ",
   "                         oooo      ####           ",
   "         ooo     ooo     ####                     ",
-  "   P     ###     ###                          K   ",
+  "   P     ###     ###                        ooK   ",
   "######                                      ###   ",
   "######                                            ",
   "######^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
@@ -253,13 +253,13 @@ function love.draw()
       love.graphics.printf("WELCOME TO BIG JUMPER!!", 140, 140, 520, "center")
       love.graphics.setFont(midFont)
       love.graphics.setColor(1, 1, 1)
-      love.graphics.printf("A/D To Move Forward and Back", 140, 250, 520, "center")
-      love.graphics.printf("Space to Jump", 140, 300, 520, "center")
+      love.graphics.printf("A/D To Move Forward and Back", 140, 260, 520, "center")
+      love.graphics.printf("Space to Jump", 140, 320, 520, "center")
       love.graphics.printf("Get the Key to Go to The Next Level", 140, 375, 520, "center")
 
       love.graphics.setFont(font)
       love.graphics.setColor(1, 0.85, 0.2, 0.6 + 0.4 * math.sin(love.timer.getTime() * 4))
-        love.graphics.printf("Press ENTER to Start", 140, 420, 520, "center")
+      love.graphics.printf("Press ENTER to Start", 140, 420, 520, "center")
     
 
       
