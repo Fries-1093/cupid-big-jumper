@@ -13,10 +13,10 @@ local LEVELS = {
   "                                                  ",
   "                                                  ",
   "                                     o K          ",
-  "                     o o             ####         ",
+  "                     oooo            ####         ",
   "                     ####                         ",
-  "                                o o               ",
-  "     o o        o o             ####              ",
+  "                                oooo              ",
+  "     oooo       oooo            ####              ",
   "     ####       ####                              ",
   "            ooo            o o                    ",
   "   P                                           G  ",
@@ -27,13 +27,13 @@ local LEVELS = {
   },
 
   {
-  "                                                  ",
+  "                                              ^   ",
   "                                         #    #   ",
   "                                         #  ^^#   ",
   "                                        ##    #   ",
   "                              o o        #    #   ",
-  "                     oooo         o      #    #   ",
-  "                    ######     ##     oo##    #   ",
+  "                     oooo                #    #   ",
+  "                    ######     ##     ooo#    #   ",
   "                ooo          ^^^^^^^^^####    #   ",
   "                ###          #############    #   ",
   "           oooo                          #^^  #   ",
@@ -49,17 +49,17 @@ local LEVELS = {
   {
   "                                                  ",
   "    G                                             ",
-  "    ####                                          ",
+  "    ####      ooo                                 ",
   "              ###                                 ",
-  "                                                  ",
-  "                        ###                       ",
+  "                       ooooo                      ",
+  "                       #####      ooo             ",
   "                                  ###             ",
   "                                                  ",
-  "                                                  ",
+  "                                          oooo    ",
   "                                          ####    ",
-  "                                                  ",
-  "                                   ####           ",
-  "                         ####                     ",
+  "                                   oooo           ",
+  "                         oooo      ####           ",
+  "         ooo     ooo     ####                     ",
   "   P     ###     ###                          K   ",
   "######                                      ###   ",
   "######                                            ",
@@ -79,6 +79,11 @@ local camX = 0
 local levelW, levelH
 local finished = false
 local totalCoins, totalPossible, totalDeaths, totalTime = 0, 0, 0, 0
+local gameStart = false
+
+
+
+
 
 local function loadLevel()
   keyItem = nil
@@ -130,6 +135,9 @@ local function newGame()
 end
 
 function love.load()
+  bigFont = love.graphics.newFont(30)
+  midFont = love.graphics.newFont(22)
+  smallFont = love.graphics.newFont(14)
   love.graphics.setDefaultFilter("nearest", "nearest")
   keyImg = love.graphics.newImage("sprites/Key.png")
   love.graphics.setBackgroundColor(0.09, 0.09, 0.14)
@@ -139,6 +147,13 @@ function love.load()
 end
 
 function love.keypressed(key)
+  if not gameStart then
+    if key == "return" then
+      gameStart = true
+      newGame()
+    end
+    return
+  end
   if key == "return" then
     if finished then
       newGame()
@@ -161,6 +176,7 @@ end
 
 function love.update(dt)
   dt = math.min(dt, 1 / 30) -- avoid tunnelling after a hitch
+  if not gameStart or won then return end
   if won then return end
   timer = timer + dt
   player:update(dt, solids)
@@ -215,7 +231,42 @@ local function drawBackground(w, h)
   end
 end
 
+
+
+
+
+
+
 function love.draw()
+
+    if not gameStart then
+      local w, h = love.graphics.getDimensions()
+
+      love.graphics.setColor(0.12, 0.12, 0.2)
+      love.graphics.rectangle("fill", 120, 110, 560, 380, 12, 12)
+      love.graphics.setColor(0.3,0.75, 0.75)
+      love.graphics.setLineWidth(10)
+      love.graphics.rectangle("line", 120, 110, 560, 380, 12, 12)
+      love.graphics.setLineWidth(1)
+      love.graphics.setFont(bigFont)
+      love.graphics.setColor(1, 0.85, 0.2)
+      love.graphics.printf("WELCOME TO BIG JUMPER!!", 140, 140, 520, "center")
+      love.graphics.setFont(midFont)
+      love.graphics.setColor(1, 1, 1)
+      love.graphics.printf("A/D To Move Forward and Back", 140, 250, 520, "center")
+      love.graphics.printf("Space to Jump", 140, 300, 520, "center")
+      love.graphics.printf("Get the Key to Go to The Next Level", 140, 375, 520, "center")
+
+      love.graphics.setFont(font)
+      love.graphics.setColor(1, 0.85, 0.2, 0.6 + 0.4 * math.sin(love.timer.getTime() * 4))
+        love.graphics.printf("Press ENTER to Start", 140, 420, 520, "center")
+    
+
+      
+      return
+
+    end
+
   love.graphics.setColor(1, 0.85, 0.2)
   love.graphics.print(hasKey and "Key: got it!" or "Key: find it to unlock the next level", 12, 50)
   local w, h = love.graphics.getDimensions()
@@ -243,6 +294,16 @@ function love.draw()
   if keyItem and not hasKey then
     local bob = math.sin(t * 4) * 3
     love.graphics.setColor(1, 1, 1)
+
+
+
+
+
+
+
+
+
+    
     love.graphics.draw(keyImg, keyItem.x, keyItem.y + bob)
   end
   for _, c in ipairs(coins) do
@@ -256,12 +317,13 @@ function love.draw()
   -- Goal flag.
   love.graphics.setColor(0.8, 0.8, 0.85)
   love.graphics.rectangle("fill", goal.x, goal.y, 4, goal.h)
-  love.graphics.setColor(0.3, 0.9, 0.5)
+  love.graphics.setColor(0.9, 0.2, 0.2)
   local wave = math.sin(t * 5) * 4
   love.graphics.polygon("fill", goal.x + 4, goal.y, goal.x + 30, goal.y + 10 + wave, goal.x + 4, goal.y + 20)
 
   player:draw()
   love.graphics.pop()
+
 
   love.graphics.setFont(font)
   love.graphics.setColor(1, 1, 1)

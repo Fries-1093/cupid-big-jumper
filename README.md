@@ -1,6 +1,6 @@
 # Big Jumper
 
-[![Big Jumper](https://cupid.hackclub.com/api/games/527s698aem/thumbnail.png?v=500d350f338e)](https://cupid.hackclub.com/play/527s698aem)
+[![Big Jumper](https://cupid.hackclub.com/api/games/527s698aem/thumbnail.png?v=501a487f6cba)](https://cupid.hackclub.com/play/527s698aem)
 
 My game is a platformer that you have to travers deadly spikes to get to the finish. You use the main arrow keys to move.
 

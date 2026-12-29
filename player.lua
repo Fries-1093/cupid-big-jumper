@@ -4,7 +4,7 @@ Player.__index = Player
 
 local GRAVITY = 1900
 local MAX_FALL = 1000
-local MOVE_SPEED = 270
+local MOVE_SPEED = 250
 local ACCEL = 3600
 local FRICTION = 300
 local JUMP_SPEED = 800
